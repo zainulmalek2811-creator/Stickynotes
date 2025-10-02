@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animated Paper Notes</title>
+  <style>
+    /* Background Animation */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(to top, #87ceeb, #ffeaa7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: skyAnimation 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes skyAnimation {
+      0% { background: linear-gradient(to top, #87ceeb, #ffeaa7); }
+      50% { background: linear-gradient(to top, #a1c4fd, #fbc2eb); }
+      100% { background: linear-gradient(to top, #87ceeb, #ffeaa7); }
+    }
+
+    /* Clouds */
+    .cloud {
+      position: absolute;
+      background: white;
+      background: rgba(255,255,255,0.8);
+      border-radius: 50%;
+      width: 200px;
+      height: 60px;
+      opacity: 0.7;
+      animation: moveClouds linear infinite;
+    }
+
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: white;
+      background: rgba(255,255,255,0.8);
+      width: 100px;
+      height: 80px;
+      border-radius: 50%;
+    }
+
+    .cloud::before {
+      top: -20px;
+      left: 30px;
+    }
+    .cloud::after {
+      top: -10px;
+      left: 100px;
+    }
+
+    @keyframes moveClouds {
+      0% { transform: translateX(-250px); }
+      100% { transform: translateX(100vw); }
+    }
+
+    /* App Content */
+    h1 {
+      color: #333;
+      margin: 20px 0;
+      z-index: 10;
+      position: relative;
+      text-shadow: 1px 1px 2px #fff;
+    }
+
+    #note-form {
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    #note-input {
+      width: 300px;
+      padding: 10px;
+      border: 2px solid #ccc;
+      border-radius: 5px 0 0 5px;
+      outline: none;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+    }
+
+    #add-note {
+      padding: 10px 20px;
+      border: none;
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+      border-radius: 0 5px 5px 0;
+    }
+
+    #add-note:hover {
+      background: #0056b3;
+    }
+
+    #notes-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .note {
+      background: #fff8dc;
+      padding: 15px;
+      width: 200px;
+      min-height: 120px;
+      border-radius: 10px;
+      box-shadow: 5px 5px 15px rgba(0,0,0,0.2);
+      position: relative;
+      transform: rotate(calc(-5deg + 10deg * var(--i)));
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      word-wrap: break-word;
+      transition: transform 0.2s;
+    }
+
+    .note:hover {
+      transform: rotate(0deg) scale(1.05);
+    }
+
+    .note button {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      border: none;
+      background: #ff4d4d;
+      color: white;
+      border-radius: 50%;
+      width: 25px;
+      height: 25px;
+      cursor: pointer;
+    }
+
+    .note button:hover {
+      background: #cc0000;
+    }
+  </style>
+</head>
+<body>
+  <!-- Clouds -->
+  <div class="cloud" style="top:50px; animation-duration:60s;"></div>
+  <div class="cloud" style="top:120px; animation-duration:80s;"></div>
+  <div class="cloud" style="top:200px; animation-duration:100s;"></div>
+
+  <h1>Animated Paper Notes</h1>
+
+  <div id="note-form">
+    <input type="text" id="note-input" placeholder="Write your note...">
+    <button id="add-note">Add Note</button>
+  </div>
+
+  <div id="notes-container"></div>
+
+  <script>
+    const noteInput = document.getElementById('note-input');
+    const addNoteBtn = document.getElementById('add-note');
+    const notesContainer = document.getElementById('notes-container');
+
+    let notes = JSON.parse(localStorage.getItem('paperNotes')) || [];
+
+    function saveNotes() {
+      localStorage.setItem('paperNotes', JSON.stringify(notes));
+    }
+
+    function createNoteElement(noteText, index) {
+      const note = document.createElement('div');
+      note.classList.add('note');
+      note.style.setProperty('--i', Math.random());
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.innerText = '×';
+      deleteBtn.addEventListener('click', () => {
+        notes.splice(index, 1);
+        saveNotes();
+        renderNotes();
+      });
+
+      note.appendChild(deleteBtn);
+      note.appendChild(document.createTextNode(noteText));
+
+      return note;
+    }
+
+    function renderNotes() {
+      notesContainer.innerHTML = '';
+      notes.forEach((note, index) => {
+        const noteElement = createNoteElement(note, index);
+        notesContainer.appendChild(noteElement);
+      });
+    }
+
+    addNoteBtn.addEventListener('click', () => {
+      const noteText = noteInput.value.trim();
+      if (noteText) {
+        notes.push(noteText);
+        saveNotes();
+        renderNotes();
+        noteInput.value = '';
+        noteInput.focus();
+      }
+    });
+
+    noteInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addNoteBtn.click();
+    });
+
+    renderNotes();
+  </script>
+</body>
+</html>
